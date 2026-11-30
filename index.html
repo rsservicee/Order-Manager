@@ -68,6 +68,39 @@
         body.dark .lh-sale strong{color:#4ade80}
         body.dark .lh-numinput{background:#0f172a;border-color:#334155;color:#e2e8f0}
         body.dark .lh-app input[type=range]{accent-color:#94a3b8}
+        .lh-row{background:#f8fafb;border:1px solid #e2e5e9;border-radius:16px;padding:12px 14px;margin:10px 0}
+        .lh-rowtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+        .lh-name{font-size:15px;font-weight:700}
+        .lh-nameinput{flex:1;min-width:0;border:0;border-bottom:1px dashed #b8c0c8;background:transparent;font:inherit;font-size:15px;font-weight:700;color:inherit;padding:2px 0;outline:none}
+        .lh-pct{font-size:11px;color:#777;font-weight:700;white-space:nowrap;background:#eaeef1;border-radius:99px;padding:2px 9px}
+        .lh-del{border:0;background:#fee2e2;color:#dc2626;border-radius:10px;width:30px;height:30px;font-size:16px;line-height:1;flex-shrink:0}
+        .lh-stepper{display:flex;align-items:center;gap:8px}
+        .lh-step{width:46px;height:46px;border:0;border-radius:13px;background:#202124;color:#fff;font-size:24px;font-weight:700;line-height:1;flex-shrink:0;touch-action:manipulation}
+        .lh-step:active{transform:scale(.94)}
+        .lh-amt{flex:1;min-width:0;width:100%;text-align:center;padding:10px 8px;border:1px solid #cfd4da;border-radius:12px;font-size:20px;font-weight:700;background:#fff;color:#202124}
+        .lh-unit{font-weight:700;font-size:17px;color:#555;margin-left:-2px}
+        .lh-add{border:1.5px dashed #b8c0c8;border-radius:16px;padding:14px;margin:16px 0}
+        .lh-add-title{font-size:14px;font-weight:700;margin-bottom:10px}
+        .lh-add-row{display:flex;gap:8px}
+        .lh-add-row input{min-width:0;padding:11px 12px;border:1px solid #cfd4da;border-radius:12px;font-size:15px;background:#fff;color:#202124}
+        .lh-add-row input:first-child{flex:2}
+        .lh-add-row input:last-child{flex:1;text-align:center;font-weight:700}
+        .lh-addbtn{width:100%;border:0;border-radius:12px;padding:11px;background:#08743b;color:#fff;font-size:15px;font-weight:700;margin-top:10px}
+        .lh-rate{margin:22px 0 4px}
+        .lh-hint{font-size:12px;color:#777}
+        .lh-chips{display:flex;gap:8px;margin-top:10px}
+        .lh-chips button{flex:1;border:1px solid #cfd4da;background:#fff;color:inherit;border-radius:99px;padding:7px 0;font-size:13px;font-weight:700}
+        .lh-margin{font-size:13px;color:#555;margin-top:6px}
+        body.dark .lh-row{background:#0f172a;border-color:#334155}
+        body.dark .lh-pct{background:#1e293b;color:#94a3b8}
+        body.dark .lh-nameinput{border-bottom-color:#475569}
+        body.dark .lh-step{background:#e2e8f0;color:#0f172a}
+        body.dark .lh-amt,body.dark .lh-add-row input{background:#1e293b;border-color:#334155;color:#e2e8f0}
+        body.dark .lh-unit,body.dark .lh-margin{color:#94a3b8}
+        body.dark .lh-hint{color:#94a3b8}
+        body.dark .lh-add{border-color:#475569}
+        body.dark .lh-chips button{background:#1e293b;border-color:#334155}
+        body.dark .lh-del{background:#450a0a;color:#f87171}
         body.dark .lh-btn{background:#334155}
     </style>
 <style id="desktop-layout">
@@ -303,32 +336,33 @@
         <section id="page-profit" class="page space-y-4">
             <div class="lh-app">
                 <h1>লাভ হিসাব ক্যালকুলেটর</h1>
-                <p class="lh-sub">সব খরচ নিচে সেট করো। ১০০% লাভ ধরে বিক্রয়মূল্য নিজে থেকেই হিসাব হবে।</p>
+                <p class="lh-sub">প্রতিটি খরচ আলাদা করে দিন। <b>+</b> / <b>−</b> চাপুন অথবা সরাসরি টাকা লিখুন। নিজের খরচের খাতও যোগ করতে পারবেন।</p>
 
-                <div class="lh-field">
-                    <div class="lh-top"><label for="lh-materials">উপকরণ ও প্যাকেজিং</label><span class="lh-value"><span id="lh-materialsVal">200</span>৳</span></div>
-                    <input id="lh-materials" type="range" min="0" max="1000" step="5" value="200">
-                    <div class="lh-limits"><span>০৳</span><span>১০০০৳</span></div>
+                <div id="lh-list"></div>
+
+                <div class="lh-add">
+                    <div class="lh-add-title">➕ নতুন খরচের খাত যোগ করুন</div>
+                    <div class="lh-add-row">
+                        <input id="lh-newName" type="text" maxlength="40" placeholder="খাতের নাম (যেমন: কুরিয়ার, ভাড়া)">
+                        <input id="lh-newAmt" type="number" min="0" step="1" inputmode="decimal" placeholder="টাকা">
+                    </div>
+                    <button type="button" class="lh-addbtn" onclick="lhAddItem()">যোগ করুন</button>
                 </div>
-                <div class="lh-field">
-                    <div class="lh-top"><label for="lh-labor">প্রতি পিস শ্রম</label><span class="lh-value"><span id="lh-laborVal">30</span>৳</span></div>
-                    <input id="lh-labor" type="range" min="0" max="500" step="5" value="30">
-                    <div class="lh-limits"><span>০৳</span><span>৫০০৳</span></div>
-                </div>
-                <div class="lh-field">
-                    <div class="lh-top"><label for="lh-ad">প্রতি অর্ডারে বিজ্ঞাপন</label><span class="lh-value"><span id="lh-adVal">130</span>৳</span></div>
-                    <input id="lh-ad" type="range" min="0" max="1000" step="10" value="130">
-                    <div class="lh-limits"><span>০৳</span><span>১০০০৳</span></div>
-                </div>
-                <div class="lh-field">
-                    <div class="lh-top"><label for="lh-other">অন্যান্য খরচ</label><span class="lh-value"><span id="lh-otherVal">20</span>৳</span></div>
-                    <input id="lh-other" type="range" min="0" max="500" step="5" value="20">
-                    <div class="lh-limits"><span>০৳</span><span>৫০০৳</span></div>
-                </div>
-                <div class="lh-field">
-                    <div class="lh-top"><label for="lh-profit">লাভের হার (%)</label><span class="lh-value">নিজে লিখুন</span></div>
-                    <input id="lh-profit" class="lh-numinput" type="number" min="0" max="10000" step="1" value="100" inputmode="decimal" aria-label="লাভের হার শতাংশে">
-                    <div class="lh-limits"><span>যেমন: ৫০ = ৫০% লাভ</span><span>১০০ = ১০০% লাভ</span></div>
+
+                <div class="lh-rate">
+                    <div class="lh-top"><label for="lh-profit">লাভের হার (%)</label><span class="lh-hint">যেমন: ১০০ = ১০০% লাভ</span></div>
+                    <div class="lh-stepper">
+                        <button type="button" class="lh-step" onclick="lhStepRate(-5)" aria-label="লাভের হার কমান">−</button>
+                        <input id="lh-profit" class="lh-amt" type="number" min="0" max="10000" step="1" value="100" inputmode="decimal" aria-label="লাভের হার শতাংশে">
+                        <span class="lh-unit">%</span>
+                        <button type="button" class="lh-step" onclick="lhStepRate(5)" aria-label="লাভের হার বাড়ান">+</button>
+                    </div>
+                    <div class="lh-chips">
+                        <button type="button" onclick="lhSetRate(30)">৩০%</button>
+                        <button type="button" onclick="lhSetRate(50)">৫০%</button>
+                        <button type="button" onclick="lhSetRate(100)">১০০%</button>
+                        <button type="button" onclick="lhSetRate(150)">১৫০%</button>
+                    </div>
                 </div>
 
                 <div class="lh-total">
@@ -337,6 +371,7 @@
                     <div class="lh-sale">
                         <div class="lh-line"><span>বিক্রয়মূল্য</span><strong><span id="lh-salePrice">760</span>৳</strong></div>
                     </div>
+                    <div class="lh-margin">বিক্রয়মূল্যের ওপর লাভ: <b><span id="lh-margin">50</span>%</b></div>
                     <p class="lh-note">বিক্রয়মূল্য = মোট খরচ + নির্ধারিত লাভ। ১০০% লাভ হলে বিক্রয়মূল্য মোট খরচের দ্বিগুণ হবে। ক্রেতার কাছ থেকে ডেলিভারি চার্জ আলাদা নেওয়া হলে সেটি এখানে ধরা হয়নি।</p>
                 </div>
                 <button class="lh-btn" onclick="lhResetValues()">আগের ডিফল্ট হিসাব ফিরিয়ে আনুন</button>
@@ -1785,11 +1820,11 @@ const I18N = {
             const s = appState.settings;
             const logoImg = await loadImageAsync(s.shopLogo);
 
-            const W = 800, M = 40, CW = W - 2*M;
+            const W = 384, M = 8, CW = W - 2*M; // ৫৮মিমি থার্মাল প্রিন্টার (৪৮মিমি প্রিন্টযোগ্য = ৩৮৪ ডট)
             const SANS = 'sans-serif';
             const money = n => (s.currency || '৳') + Math.round(n || 0);
             const canvas = document.createElement('canvas');
-            canvas.width = W; canvas.height = 1800;
+            canvas.width = W; canvas.height = 3200;
             const ctx = canvas.getContext('2d');
 
             function rr(x, y, w, h, r) {
@@ -1815,97 +1850,110 @@ const I18N = {
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.textBaseline = 'alphabetic';
+            const INK = '#000000';
+
+            // থার্মাল প্রিন্টারের জন্য শুধু কালো-সাদা, মাপ ৫৮মিমি
+            function dash(yy) {
+                ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = INK; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(M, yy); ctx.lineTo(W - M, yy); ctx.stroke(); ctx.restore();
+            }
+            function solid(yy) { ctx.fillStyle = INK; ctx.fillRect(M, yy, CW, 1); }
+            function fitFont(txt, weight, size, maxW, min) {
+                let f = size; ctx.font = weight + ' ' + f + 'px ' + SANS;
+                while(ctx.measureText(txt).width > maxW && f > min) { f -= 1; ctx.font = weight + ' ' + f + 'px ' + SANS; }
+                return f;
+            }
+            function centerWrap(txt, font, yy, lh, maxW) {
+                ctx.font = font; ctx.textAlign = 'center';
+                wrapLines(txt, maxW).forEach(function(l) { ctx.fillText(l, W/2, yy); yy += lh; });
+                ctx.textAlign = 'left';
+                return yy;
+            }
 
             // ---------- হেডার ----------
-            let y = 70;
-            let tx = M;
+            let y = 8;
             if(logoImg) {
                 ctx.save();
-                ctx.beginPath(); ctx.arc(M+28, y-12, 28, 0, Math.PI*2); ctx.closePath(); ctx.clip();
-                ctx.drawImage(logoImg, M, y-40, 56, 56);
+                ctx.beginPath(); ctx.arc(W/2, y + 26, 26, 0, Math.PI*2); ctx.closePath(); ctx.clip();
+                ctx.drawImage(logoImg, W/2 - 26, y, 52, 52);
                 ctx.restore();
-                tx = M + 70;
+                y += 52 + 6;
             }
-            ctx.textAlign = 'left';
-            ctx.fillStyle = '#0f172a';
-            ctx.font = 'bold 36px ' + SANS;
-            ctx.fillText(s.shopName || 'Order Manager', tx, y);
-            ctx.fillStyle = '#64748b';
-            ctx.font = '18px ' + SANS;
-            ctx.fillText('কাস্টমার ডেলিভারি ইনভয়েস ও স্লিপ', tx, y + 28);
-            ctx.textAlign = 'right';
-            ctx.fillStyle = '#2563eb';
-            ctx.font = 'bold 26px ' + SANS;
-            ctx.fillText('#ORD-' + String(o.id).slice(-5), W-M, y - 6);
-            ctx.fillStyle = '#64748b';
+            y += 26;
+            ctx.fillStyle = INK; ctx.textAlign = 'center';
+            const shopNm = s.shopName || 'Order Manager';
+            fitFont(shopNm, 'bold', 28, CW, 16);
+            ctx.fillText(shopNm, W/2, y);
+            y += 22;
+            y = centerWrap('কাস্টমার ডেলিভারি ইনভয়েস ও স্লিপ', '16px ' + SANS, y, 20, CW);
+            y += 6;
+            ctx.textAlign = 'center'; ctx.font = 'bold 22px ' + SANS;
+            ctx.fillText('#ORD-' + String(o.id).slice(-5), W/2, y);
+            y += 22;
             ctx.font = '16px ' + SANS;
-            ctx.fillText((o.date || '') + ' • ' + (o.time || ''), W-M, y + 20);
+            ctx.fillText((o.date || '') + ' • ' + (o.time || ''), W/2, y);
             ctx.textAlign = 'left';
-            y += 50;
-            ctx.fillStyle = '#0f172a';
-            ctx.fillRect(M, y, CW, 3);
-            y += 30;
+            y += 12;
+            dash(y);
+            y += 20;
 
             // ---------- Steadfast Consignment ID (বড় করে) ----------
             if(o.steadfastId) {
-                const txt = '📦 Steadfast Consignment ID: ' + o.steadfastId;
-                let fs = 34;
-                ctx.font = 'bold ' + fs + 'px ' + SANS;
-                while(ctx.measureText(txt).width > CW - 40 && fs > 18) { fs -= 2; ctx.font = 'bold ' + fs + 'px ' + SANS; }
-                rr(M, y, CW, 84, 10);
-                ctx.fillStyle = '#f0fdfa'; ctx.fill();
-                ctx.strokeStyle = '#0d9488'; ctx.lineWidth = 2; ctx.stroke();
-                ctx.fillStyle = '#0f766e';
-                ctx.fillText(txt, M + 20, y + 42 + fs/3);
-                y += 84 + 26;
+                rr(M, y, CW, 66, 6);
+                ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+                ctx.fillStyle = INK; ctx.textAlign = 'center';
+                ctx.font = 'bold 15px ' + SANS;
+                ctx.fillText('Steadfast Consignment ID', W/2, y + 22);
+                const idTxt = String(o.steadfastId);
+                fitFont(idTxt, 'bold', 32, CW - 24, 16);
+                ctx.fillText(idTxt, W/2, y + 54);
+                ctx.textAlign = 'left';
+                y += 66 + 26;
             }
 
             // ---------- প্রাপকের তথ্য ----------
-            ctx.font = '20px ' + SANS;
-            const addrLabel = 'ডেলিভারি ঠিকানা: ';
-            const addrLines = wrapLines(addrLabel + (o.address || '-'), CW - 40);
-            const boxH = 30 + 30 + 44 + 34 + addrLines.length * 30 + 10;
-            rr(M, y, CW, boxH, 10);
-            ctx.fillStyle = '#f8fafc'; ctx.fill();
-            ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.stroke();
-            let yy = y + 36;
-            ctx.fillStyle = '#64748b'; ctx.font = 'bold 16px ' + SANS;
-            ctx.fillText('প্রাপকের তথ্য (CUSTOMER DETAILS):', M + 20, yy);
-            yy += 40;
-            ctx.fillStyle = '#0f172a'; ctx.font = 'bold 30px ' + SANS;
-            ctx.fillText(o.name || t('no_name'), M + 20, yy);
-            yy += 38;
+            ctx.fillStyle = INK; ctx.font = 'bold 15px ' + SANS;
+            ctx.fillText('প্রাপকের তথ্য (CUSTOMER DETAILS)', M, y);
+            y += 28;
+            ctx.font = 'bold 24px ' + SANS;
+            wrapLines(o.name || t('no_name'), CW).forEach(function(ln) { ctx.fillText(ln, M, y); y += 28; });
+            y += 2;
             ctx.font = 'bold 20px ' + SANS;
             const mLabel = 'মোবাইল: ';
-            ctx.fillText(mLabel, M + 20, yy);
+            ctx.fillText(mLabel, M, y);
             const mw = ctx.measureText(mLabel).width;
             ctx.font = '20px ' + SANS;
-            ctx.fillText(o.mobile || '-', M + 20 + mw, yy);
-            yy += 32;
-            addrLines.forEach((ln, i) => {
+            ctx.fillText(o.mobile || '-', M + mw, y);
+            y += 28;
+            ctx.font = '19px ' + SANS;
+            const addrLabel = 'ডেলিভারি ঠিকানা: ';
+            const addrLines = wrapLines(addrLabel + (o.address || '-'), CW);
+            addrLines.forEach(function(ln, i) {
                 if(i === 0 && ln.indexOf(addrLabel.trim()) === 0) {
-                    ctx.font = 'bold 20px ' + SANS;
-                    ctx.fillText(addrLabel, M + 20, yy);
+                    ctx.font = 'bold 19px ' + SANS;
+                    ctx.fillText(addrLabel, M, y);
                     const lw = ctx.measureText(addrLabel).width;
-                    ctx.font = '20px ' + SANS;
-                    ctx.fillText(ln.slice(addrLabel.length), M + 20 + lw, yy);
+                    ctx.font = '19px ' + SANS;
+                    ctx.fillText(ln.slice(addrLabel.length), M + lw, y);
                 } else {
-                    ctx.font = '20px ' + SANS;
-                    ctx.fillText(ln, M + 20, yy);
+                    ctx.font = '19px ' + SANS;
+                    ctx.fillText(ln, M, y);
                 }
-                yy += 30;
+                y += 25;
             });
-            y += boxH + 34;
+            y += 2;
+            dash(y);
+            y += 24;
 
             // ---------- পণ্যের টেবিল ----------
-            const colQty = M + CW * 0.62, colPrice = W - M - 8;
-            ctx.fillStyle = '#64748b'; ctx.font = '18px ' + SANS;
-            ctx.textAlign = 'left';  ctx.fillText('পণ্যের নাম', M + 8, y);
+            const colQty = M + CW * 0.68, colPrice = W - M;
+            ctx.fillStyle = INK; ctx.font = 'bold 15px ' + SANS;
+            ctx.textAlign = 'left';   ctx.fillText('পণ্যের নাম', M, y);
             ctx.textAlign = 'center'; ctx.fillText('পরিমাণ', colQty, y);
-            ctx.textAlign = 'right'; ctx.fillText('মূল্য', colPrice, y);
+            ctx.textAlign = 'right';  ctx.fillText('মূল্য', colPrice, y);
             ctx.textAlign = 'left';
-            y += 16;
-            ctx.fillStyle = '#94a3b8'; ctx.fillRect(M, y, CW, 1);
+            y += 8;
+            solid(y);
 
             const rows = [];
             if(o.items.boro)  rows.push([t('ph_boro'),  o.items.boro]);
@@ -1915,81 +1963,76 @@ const I18N = {
             if(!rows.length) rows.push([t('no_products_detected'), '']);
 
             const productValue = Math.max(0, (o.conditionAmount || 0) - (o.deliveryCharge || 0));
-            rows.forEach((r, i) => {
-                y += 38;
-                ctx.fillStyle = '#0f172a'; ctx.font = '21px ' + SANS;
-                ctx.textAlign = 'left';  ctx.fillText(r[0], M + 8, y);
-                ctx.textAlign = 'center'; ctx.fillText(String(r[1]), colQty, y);
-                if(rows.length === 1 && r[1] !== '') {
-                    ctx.textAlign = 'right'; ctx.fillText(money(productValue), colPrice, y);
-                }
+            const singleRow = rows.length === 1 && rows[0][1] !== '';
+            rows.forEach(function(r) {
+                y += 26;
+                ctx.fillStyle = INK; ctx.font = '19px ' + SANS;
+                const nameLines = wrapLines(r[0], colQty - M - 28);
                 ctx.textAlign = 'left';
-                y += 14;
-                ctx.fillStyle = '#e2e8f0'; ctx.fillRect(M, y, CW, 1);
+                nameLines.forEach(function(ln, i) { ctx.fillText(ln, M, y + i * 23); });
+                ctx.textAlign = 'center'; ctx.fillText(String(r[1]), colQty, y);
+                if(singleRow) { ctx.textAlign = 'right'; ctx.fillText(money(productValue), colPrice, y); }
+                ctx.textAlign = 'left';
+                y += (nameLines.length - 1) * 23 + 10;
+                ctx.fillStyle = INK; ctx.fillRect(M, y, CW, 1);
             });
 
             // মোট পণ্যের মূল্য ও ডেলিভারি চার্জ
-            const labX = W - M - 190;
-            y += 38;
-            ctx.fillStyle = '#0f172a'; ctx.font = '20px ' + SANS;
-            ctx.textAlign = 'right';
-            if(!(rows.length === 1 && rows[0][1] !== '')) {
-                ctx.fillText('পণ্যের মূল্য:', labX, y);
-                ctx.font = 'bold 20px ' + SANS;
-                ctx.fillText(money(productValue), colPrice, y);
-                y += 40;
+            y += 26;
+            ctx.fillStyle = INK; ctx.font = '19px ' + SANS;
+            if(!singleRow) {
+                ctx.textAlign = 'left';  ctx.fillText('পণ্যের মূল্য:', M, y);
+                ctx.textAlign = 'right'; ctx.font = 'bold 19px ' + SANS; ctx.fillText(money(productValue), colPrice, y);
+                y += 28;
             }
-            ctx.font = 'bold 20px ' + SANS;
-            ctx.fillText('ডেলিভারি চার্জ:', labX, y);
-            ctx.fillText(money(o.deliveryCharge), colPrice, y);
-            y += 16;
-            ctx.fillStyle = '#94a3b8'; ctx.fillRect(M, y, CW, 1);
+            ctx.textAlign = 'left';  ctx.font = '19px ' + SANS; ctx.fillText('ডেলিভারি চার্জ:', M, y);
+            ctx.textAlign = 'right'; ctx.font = 'bold 19px ' + SANS; ctx.fillText(money(o.deliveryCharge), colPrice, y);
+            ctx.textAlign = 'left';
+            y += 12;
+            dash(y);
 
             // মোট আদায়যোগ্য
-            y += 52;
-            ctx.fillStyle = '#0f172a'; ctx.font = 'bold 26px ' + SANS;
-            ctx.fillText('মোট আদায়যোগ্য (COD / Condition):', W - M - 190, y);
-            ctx.fillStyle = '#16a34a'; ctx.font = 'bold 36px ' + SANS;
+            y += 32;
+            ctx.fillStyle = INK; ctx.font = 'bold 18px ' + SANS;
+            ctx.fillText('মোট আদায়যোগ্য (COD):', M, y);
+            ctx.textAlign = 'right'; ctx.font = 'bold 28px ' + SANS;
             ctx.fillText(money(o.conditionAmount), colPrice, y + 2);
             ctx.textAlign = 'left';
-            y += 22;
-            ctx.fillStyle = '#94a3b8'; ctx.fillRect(M, y, CW, 1);
+            y += 14;
+            dash(y);
 
             // ---------- ব্যাজ + কন্ডিশন বক্স ----------
-            y += 40;
+            y += 14;
             const chips = [
                 'পেমেন্ট: ' + (o.payStatus === 'paid' ? 'পরিশোধিত' : 'COD'),
                 'স্ট্যাটাস: ' + String(o.steadfastStatus || o.trackStatus || 'নতুন').toUpperCase()
             ];
-            let cx = M;
-            ctx.font = 'bold 17px ' + SANS;
-            chips.forEach(txt => {
-                const w = ctx.measureText(txt).width + 28;
-                rr(cx, y, w, 40, 6);
-                ctx.fillStyle = '#e2e8f0'; ctx.fill();
-                ctx.fillStyle = '#1e293b';
-                ctx.fillText(txt, cx + 14, y + 26);
-                cx += w + 12;
+            chips.forEach(function(txt) {
+                rr(M, y, CW, 30, 6);
+                ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.stroke();
+                ctx.fillStyle = INK; ctx.textAlign = 'center';
+                fitFont(txt, 'bold', 16, CW - 16, 11);
+                ctx.fillText(txt, W/2, y + 21);
+                ctx.textAlign = 'left';
+                y += 38;
             });
             const codTxt = 'কন্ডিশন: ' + money(o.conditionAmount);
-            ctx.font = 'bold 24px ' + SANS;
-            const cw = Math.max(200, ctx.measureText(codTxt).width + 40);
-            rr(W - M - cw, y - 4, cw, 52, 10);
-            ctx.fillStyle = '#dc2626'; ctx.fill();
+            rr(M, y, CW, 52, 8);
+            ctx.fillStyle = INK; ctx.fill();
             ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
-            ctx.fillText(codTxt, W - M - cw/2, y + 30);
+            fitFont(codTxt, 'bold', 28, CW - 20, 16);
+            ctx.fillText(codTxt, W/2, y + 35);
             ctx.textAlign = 'left';
-            y += 80;
+            y += 52 + 18;
 
             // ---------- ফুটার ----------
-            ctx.fillStyle = '#e2e8f0'; ctx.fillRect(M, y, CW, 1);
-            y += 40;
-            ctx.fillStyle = '#64748b'; ctx.font = '16px ' + SANS; ctx.textAlign = 'center';
-            ctx.fillText('অর্ডারটি সফলভাবে ডেলিভারি করার জন্য কুরিয়ার প্রতিনিধিকে অনুরোধ করা হচ্ছে।', W/2, y);
-            y += 28;
-            ctx.fillText('ধন্যবাদ আমাদের সাথে থাকার জন্য • ' + (s.shopName || 'Order Manager'), W/2, y);
-            ctx.textAlign = 'left';
-            y += 40;
+            dash(y);
+            y += 24;
+            ctx.fillStyle = INK;
+            y = centerWrap('অর্ডারটি সফলভাবে ডেলিভারি করার জন্য কুরিয়ার প্রতিনিধিকে অনুরোধ করা হচ্ছে।', '15px ' + SANS, y, 20, CW);
+            y += 4;
+            y = centerWrap('ধন্যবাদ আমাদের সাথে থাকার জন্য • ' + (s.shopName || 'Order Manager'), '15px ' + SANS, y, 20, CW);
+            y += 16;
 
             // ---------- ছবি কেটে ডাউনলোড ----------
             const out = document.createElement('canvas');
@@ -2728,28 +2771,129 @@ const I18N = {
         }
 
         // ============ লাভ হিসাব ক্যালকুলেটর ============
-        const LH_IDS = ["materials","labor","ad","other","profit"];
-        function lhCalculate(){
-            let sum = 0;
-            LH_IDS.slice(0,4).forEach(id => {
-                const v = Number(document.getElementById('lh-'+id).value);
-                document.getElementById('lh-'+id+'Val').textContent = v;
-                sum += v;
+        const LH_KEY = 'lh_items_v2';
+        const LH_STEP = 5;
+        function lhDefaultItems() {
+            return [
+                {id:'materials', name:'উপকরণ', val:170, fixed:true},
+                {id:'packaging', name:'প্যাকেজিং', val:30, fixed:true},
+                {id:'labor', name:'প্রতি পিস শ্রম', val:30, fixed:true},
+                {id:'ad', name:'প্রতি অর্ডারে বিজ্ঞাপন', val:130, fixed:true},
+                {id:'other', name:'অন্যান্য খরচ', val:20, fixed:true}
+            ];
+        }
+        let lhItems = lhDefaultItems(), lhRate = 100, lhRows = [];
+        function lhNum(v) { v = Number(v); return Number.isFinite(v) && v > 0 ? v : 0; }
+        function lhFmt(n) { return Number(n).toLocaleString('en-US'); }
+        function lhLoad() {
+            try {
+                const d = JSON.parse(localStorage.getItem(LH_KEY));
+                if(d && Array.isArray(d.items) && d.items.length) {
+                    lhItems = d.items.map(function(it, i) {
+                        return { id: String(it.id || ('c' + i)), name: String(it.name || '').slice(0, 40), val: lhNum(it.val), fixed: !!it.fixed };
+                    });
+                    lhRate = lhNum(d.rate);
+                }
+            } catch(e) {}
+        }
+        function lhSave() {
+            try { localStorage.setItem(LH_KEY, JSON.stringify({ items: lhItems, rate: lhRate })); } catch(e) {}
+        }
+        function lhMakeBtn(text, cls, label, fn) {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = cls; b.textContent = text;
+            if(label) b.setAttribute('aria-label', label);
+            b.onclick = fn;
+            return b;
+        }
+        function lhRender() {
+            const box = document.getElementById('lh-list');
+            box.innerHTML = '';
+            lhRows = [];
+            lhItems.forEach(function(item) {
+                const row = document.createElement('div'); row.className = 'lh-row';
+                const top = document.createElement('div'); top.className = 'lh-rowtop';
+                let nameEl;
+                if(item.fixed) {
+                    nameEl = document.createElement('span'); nameEl.className = 'lh-name'; nameEl.textContent = item.name;
+                } else {
+                    nameEl = document.createElement('input'); nameEl.type = 'text'; nameEl.maxLength = 40;
+                    nameEl.className = 'lh-nameinput'; nameEl.value = item.name; nameEl.placeholder = 'খাতের নাম';
+                    nameEl.addEventListener('input', function() { item.name = nameEl.value; lhSave(); });
+                }
+                const pct = document.createElement('span'); pct.className = 'lh-pct';
+                top.appendChild(nameEl); top.appendChild(pct);
+                if(!item.fixed) {
+                    top.appendChild(lhMakeBtn('✕', 'lh-del', 'এই খাত মুছুন', function() {
+                        lhItems = lhItems.filter(function(x) { return x !== item; });
+                        lhSave(); lhRender(); lhCalculate();
+                    }));
+                }
+                const stepper = document.createElement('div'); stepper.className = 'lh-stepper';
+                const amt = document.createElement('input');
+                amt.type = 'number'; amt.min = '0'; amt.step = '1'; amt.inputMode = 'decimal'; amt.className = 'lh-amt';
+                amt.value = item.val; amt.setAttribute('aria-label', item.name + ' এর টাকা');
+                amt.addEventListener('input', function() { item.val = lhNum(amt.value); lhSave(); lhCalculate(); });
+                const unit = document.createElement('span'); unit.className = 'lh-unit'; unit.textContent = '৳';
+                const minus = lhMakeBtn('−', 'lh-step', 'কমান', function() {
+                    item.val = Math.max(0, lhNum(item.val) - LH_STEP); amt.value = item.val; lhSave(); lhCalculate();
+                });
+                const plus = lhMakeBtn('+', 'lh-step', 'বাড়ান', function() {
+                    item.val = lhNum(item.val) + LH_STEP; amt.value = item.val; lhSave(); lhCalculate();
+                });
+                stepper.appendChild(minus); stepper.appendChild(amt); stepper.appendChild(unit); stepper.appendChild(plus);
+                row.appendChild(top); row.appendChild(stepper);
+                box.appendChild(row);
+                lhRows.push({ item: item, pct: pct });
             });
-            let rate = Number(document.getElementById('lh-profit').value);
-            if (!Number.isFinite(rate) || rate < 0) rate = 0;
+        }
+        function lhCalculate() {
+            let sum = 0;
+            lhItems.forEach(function(it) { sum += lhNum(it.val); });
+            const rate = lhNum(document.getElementById('lh-profit').value);
+            lhRate = rate;
             const profit = Math.round(sum * rate / 100);
             const sale = sum + profit;
-            document.getElementById('lh-totalCost').textContent = sum.toLocaleString('en-US');
-            document.getElementById('lh-profitAmount').textContent = profit.toLocaleString('en-US');
-            document.getElementById('lh-salePrice').textContent = sale.toLocaleString('en-US');
+            lhRows.forEach(function(r) {
+                r.pct.textContent = (sum ? Math.round(lhNum(r.item.val) / sum * 100) : 0) + '%';
+            });
+            document.getElementById('lh-totalCost').textContent = lhFmt(sum);
+            document.getElementById('lh-profitAmount').textContent = lhFmt(profit);
+            document.getElementById('lh-salePrice').textContent = lhFmt(sale);
+            document.getElementById('lh-margin').textContent = sale ? (Math.round(profit / sale * 1000) / 10) : 0;
+            lhSave();
         }
-        LH_IDS.forEach(id => document.getElementById('lh-'+id).addEventListener('input', lhCalculate));
-        function lhResetValues(){
-            const defaults = {materials:200, labor:30, ad:130, other:20, profit:100};
-            Object.keys(defaults).forEach(id => document.getElementById('lh-'+id).value = defaults[id]);
+        function lhSetRate(v) {
+            document.getElementById('lh-profit').value = v;
             lhCalculate();
         }
+        function lhStepRate(d) {
+            const el = document.getElementById('lh-profit');
+            el.value = Math.max(0, lhNum(el.value) + d);
+            lhCalculate();
+        }
+        function lhAddItem() {
+            const nameEl = document.getElementById('lh-newName');
+            const amtEl = document.getElementById('lh-newAmt');
+            const name = nameEl.value.trim();
+            if(!name) { nameEl.focus(); return; }
+            lhItems.push({ id: 'c' + Date.now() + Math.floor(Math.random() * 1000), name: name.slice(0, 40), val: lhNum(amtEl.value), fixed: false });
+            nameEl.value = ''; amtEl.value = '';
+            lhSave(); lhRender(); lhCalculate();
+        }
+        function lhResetValues() {
+            if(!confirm('সব খরচ ডিফল্টে ফিরে যাবে এবং আপনার যোগ করা খাতগুলো মুছে যাবে। চালিয়ে যাবেন?')) return;
+            lhItems = lhDefaultItems(); lhRate = 100;
+            document.getElementById('lh-profit').value = 100;
+            lhRender(); lhCalculate();
+        }
+        document.getElementById('lh-profit').addEventListener('input', lhCalculate);
+        ['lh-newName', 'lh-newAmt'].forEach(function(id) {
+            document.getElementById(id).addEventListener('keydown', function(e) { if(e.key === 'Enter') { e.preventDefault(); lhAddItem(); } });
+        });
+        lhLoad();
+        document.getElementById('lh-profit').value = lhRate;
+        lhRender();
         lhCalculate();
 
         // ============ INIT ============
