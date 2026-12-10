@@ -863,7 +863,6 @@ const I18N = {
         if (!appState.boosts) appState.boosts = [];
 
         function saveDB() {
-            appState.lastModified = Date.now();
             localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
             pushToCloud();
             syncPublicStats();
@@ -2409,35 +2408,15 @@ const I18N = {
             renderOtherProductsList();
         }
 
-        // লোগো বড় হলে ক্লাউড ব্যাকআপ ডকুমেন্ট ১MB লিমিট পেরিয়ে সিঙ্ক বন্ধ হয়ে যায়, তাই ছোট করে রাখা হচ্ছে
-        function shrinkLogo(dataUrl, cb) {
-            const img = new Image();
-            img.onload = function() {
-                const scale = Math.min(1, 300 / Math.max(img.width, img.height));
-                const c = document.createElement('canvas');
-                c.width = Math.max(1, Math.round(img.width * scale));
-                c.height = Math.max(1, Math.round(img.height * scale));
-                const ctx = c.getContext('2d');
-                const isPng = /^data:image\/png/.test(dataUrl);
-                if(!isPng) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); }
-                ctx.drawImage(img, 0, 0, c.width, c.height);
-                cb(isPng ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.85));
-            };
-            img.onerror = function() { cb(dataUrl); };
-            img.src = dataUrl;
-        }
-
         function handleLogoUpload(input) {
             if(!input.files || !input.files[0]) return;
             const reader = new FileReader();
             reader.onload = e => {
-                shrinkLogo(e.target.result, function(small) {
-                    appState.settings.shopLogo = small;
-                    document.getElementById('settings-logo-preview').src = small;
-                    document.getElementById('settings-logo-preview').classList.remove('hidden');
-                    document.getElementById('settings-logo-placeholder').classList.add('hidden');
-                    saveDB();
-                });
+                appState.settings.shopLogo = e.target.result;
+                document.getElementById('settings-logo-preview').src = e.target.result;
+                document.getElementById('settings-logo-preview').classList.remove('hidden');
+                document.getElementById('settings-logo-placeholder').classList.add('hidden');
+                saveDB();
             };
             reader.readAsDataURL(input.files[0]);
         }
@@ -2505,18 +2484,6 @@ const I18N = {
         let cloudUnsubscribe = null;
         let lastAppliedCloudData = null;
 
-        // ============ অটো-লগইন: সব ফোনে নিজে থেকেই একই অ্যাকাউন্টে ঢুকে সিঙ্ক শুরু হবে ============
-        // নিচের পাসওয়ার্ডের ঘরে আপনার ক্লাউড অ্যাকাউন্টের পাসওয়ার্ড বসান (খালি থাকলে অটো-লগইন বন্ধ)
-        const AUTO_LOGIN_EMAIL = 'fazlulkader0310@gmail.com';
-        const AUTO_LOGIN_PASS = '';
-        let autoLoginTried = false;
-        function tryAutoLogin() {
-            if(autoLoginTried || !AUTO_LOGIN_EMAIL || !AUTO_LOGIN_PASS) return;
-            autoLoginTried = true; // একবার চেষ্টা; লগ-আউট করলে পরের বার অ্যাপ খোলা পর্যন্ত আর ঢুকবে না
-            firebase.auth().signInWithEmailAndPassword(AUTO_LOGIN_EMAIL, AUTO_LOGIN_PASS)
-                .catch(function(err) { console.log('auto login failed', err); });
-        }
-
         function initFirebaseApp() {
             try {
                 firebase.initializeApp({
@@ -2527,13 +2494,11 @@ const I18N = {
                     messagingSenderId: "752929758077",
                     appId: "1:752929758077:web:177ca6d2605d62ae3b8a14"
                 });
-                // APK/WebView বা কিছু নেটওয়ার্কে ডিফল্ট কানেকশন আটকে গিয়ে "client is offline" দেখায়, তাই লং-পোলিং ব্যবহার হচ্ছে
-                firebase.firestore().settings({ experimentalForceLongPolling: true, merge: true });
                 firebase.auth().onAuthStateChanged(function(user) {
                     cloudUser = user;
                     updateCloudUI();
                     if(cloudUnsubscribe) { cloudUnsubscribe(); cloudUnsubscribe = null; }
-                    if(user) startCloudListener(); else { markIncomingReady(); tryAutoLogin(); }
+                    if(user) startCloudListener(); else markIncomingReady();
                 });
                 startIncomingOrdersListener();
             } catch(err) {
@@ -2548,7 +2513,7 @@ const I18N = {
         let incomingDone = {};
         let incomingReady = false;
         function flushIncomingQueue() {
-            if(!incomingReady || !cloudUser) return; // লগইন ছাড়া ঢোকালে অর্ডার শুধু এক ডিভাইসে আটকে যায়
+            if(!incomingReady) return;
             Object.keys(incomingQueue).forEach(function(id) {
                 const data = incomingQueue[id];
                 delete incomingQueue[id];
@@ -2558,6 +2523,7 @@ const I18N = {
             });
         }
         function markIncomingReady() {
+            if(incomingReady) return;
             incomingReady = true;
             flushIncomingQueue();
         }
@@ -2633,17 +2599,12 @@ const I18N = {
                 .onSnapshot(function(doc) {
                     // নিজের করা পুশের "লোকাল ইকো" এড়িয়ে যাওয়া হচ্ছে, শুধু সার্ভার থেকে কনফার্ম হওয়া ডেটা প্রসেস হবে
                     if(doc.metadata.hasPendingWrites) return;
-                    if(!doc.exists || !doc.data().data) {
-                        if(!doc.metadata.fromCache) pushToCloud(true); // ক্লাউডে কিছু নেই — এই ডিভাইসের ডেটা আপলোড হবে
-                        markIncomingReady(); return;
-                    }
+                    if(!doc.exists || !doc.data().data) { markIncomingReady(); return; }
                     const incoming = doc.data().data;
                     if(incoming === lastAppliedCloudData) { markIncomingReady(); return; } // একই ডেটা আবার প্রসেস করার দরকার নেই
                     lastAppliedCloudData = incoming;
                     try {
                         const parsed = JSON.parse(incoming);
-                        // এই ডিভাইসের ডেটা ক্লাউডের চেয়ে নতুন হলে (পুশ আটকে থাকলে/অফলাইনে কাজ করলে) পুরনো ক্লাউড ডেটা দিয়ে মুছে না ফেলে লোকালটাই ক্লাউডে পাঠানো হবে
-                        if((appState.lastModified || 0) > (parsed.lastModified || 0)) { pushToCloud(true); markIncomingReady(); return; }
                         appState = parsed;
                         localStorage.setItem(STORAGE_KEY, incoming);
                         // এই মুহূর্তে যে পেজ খোলা আছে সেটা রিফ্রেশ করা হচ্ছে
@@ -2713,7 +2674,7 @@ const I18N = {
 
         function pushToCloud(immediate) {
             if(!cloudUser || typeof firebase === 'undefined') return;
-            const sendPush = function() {
+            const doPush = function() {
                 const statusEl = document.getElementById('cloud-sync-status');
                 if(statusEl) statusEl.innerText = t('cloud_syncing');
                 const payload = JSON.stringify(appState);
@@ -2728,18 +2689,6 @@ const I18N = {
                     if(statusEl) statusEl.innerText = t('cloud_sync_failed') + err.message;
                     if(immediate) showAlert(t('cloud_push_error_alert') + err.message + t('alert_firestore_hint'));
                 });
-            };
-            const doPush = function() {
-                const lg = appState.settings && appState.settings.shopLogo;
-                if(lg && lg.length > 200000) {
-                    shrinkLogo(lg, function(small) {
-                        if(appState.settings.shopLogo === lg) {
-                            appState.settings.shopLogo = small;
-                            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-                        }
-                        sendPush();
-                    });
-                } else sendPush();
             };
             if(immediate) { doPush(); return; }
             clearTimeout(cloudPushTimer);
