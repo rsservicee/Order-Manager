@@ -2750,7 +2750,7 @@ const I18N = {
             checkLock();
             renderDashboard();
             initFirebaseApp();
-            // স্টেডফাস্ট স্ট্যাটাস অটো চেক: চালুর কিছুক্ষণ পর, প্রতি ১০ মিনিটে, আর অ্যাপে ফিরে এলে
+            // স্টেডফাস্ট স্ট্যাটাস অটো চেক: চালুর কিছুক্ষণ পর, প্রতি ১০ মিনিটে, আর অ্যাপে ফিরে এলে 
             setTimeout(autoCheckSteadfast, 4000);
             setInterval(autoCheckSteadfast, 10 * 60 * 1000);
             document.addEventListener('visibilitychange', function() {
