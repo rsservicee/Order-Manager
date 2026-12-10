@@ -2505,6 +2505,18 @@ const I18N = {
         let cloudUnsubscribe = null;
         let lastAppliedCloudData = null;
 
+        // ============ অটো-লগইন: সব ফোনে নিজে থেকেই একই অ্যাকাউন্টে ঢুকে সিঙ্ক শুরু হবে ============
+        // নিচের পাসওয়ার্ডের ঘরে আপনার ক্লাউড অ্যাকাউন্টের পাসওয়ার্ড বসান (খালি থাকলে অটো-লগইন বন্ধ)
+        const AUTO_LOGIN_EMAIL = 'fazlulkader0310@gmail.com';
+        const AUTO_LOGIN_PASS = '';
+        let autoLoginTried = false;
+        function tryAutoLogin() {
+            if(autoLoginTried || !AUTO_LOGIN_EMAIL || !AUTO_LOGIN_PASS) return;
+            autoLoginTried = true; // একবার চেষ্টা; লগ-আউট করলে পরের বার অ্যাপ খোলা পর্যন্ত আর ঢুকবে না
+            firebase.auth().signInWithEmailAndPassword(AUTO_LOGIN_EMAIL, AUTO_LOGIN_PASS)
+                .catch(function(err) { console.log('auto login failed', err); });
+        }
+
         function initFirebaseApp() {
             try {
                 firebase.initializeApp({
@@ -2521,7 +2533,7 @@ const I18N = {
                     cloudUser = user;
                     updateCloudUI();
                     if(cloudUnsubscribe) { cloudUnsubscribe(); cloudUnsubscribe = null; }
-                    if(user) startCloudListener(); else markIncomingReady();
+                    if(user) startCloudListener(); else { markIncomingReady(); tryAutoLogin(); }
                 });
                 startIncomingOrdersListener();
             } catch(err) {
